@@ -10,7 +10,7 @@ Pipeline per solver iteration (batch size 1):
 import torch
 import triton
 import triton.language as tl
-import triton.language.extra.cuda.libdevice as libdevice
+import triton.language.extra.libdevice as libdevice  # backend-neutral libdevice
 
 from ..state import History
 
