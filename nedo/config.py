@@ -95,6 +95,9 @@ def load_config(path: str | Path) -> Config:
 
 
 def resolve_device() -> torch.device:
+    # NEDO_DEVICE=cpu runs torch and Warp on the CPU
+    if os.environ.get("NEDO_DEVICE", "cuda") == "cpu":
+        return torch.device("cpu")
     if not torch.cuda.is_available():
         raise RuntimeError("NeDO requires a CUDA GPU")
     return torch.device("cuda", torch.cuda.current_device())

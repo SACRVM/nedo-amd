@@ -1,4 +1,5 @@
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, fields, replace
+import os
 
 import torch
 import triton
@@ -273,6 +274,16 @@ class Detector:
 
     @torch.no_grad()
     def detect(self, positions, radius, *, edge_eps=None, capture=True) -> ContactPairs:
+        # NEDO_DETECT_DEVICE=cuda runs this Triton broad phase on the GPU for a CPU rollout
+        target = os.environ.get("NEDO_DETECT_DEVICE")
+        if target and positions.device.type == "cpu":
+            if getattr(self, "_shadow", None) is None:
+                moved = {f.name: getattr(self.model, f.name).to(target)
+                         for f in fields(self.model) if isinstance(getattr(self.model, f.name), torch.Tensor)}
+                self._shadow = Detector(replace(self.model, **moved), self.config)
+            pairs = self._shadow.detect(positions.to(target), radius, edge_eps=edge_eps, capture=False)
+            self.buffers = {k: tuple(t.cpu() for t in v) for k, v in self._shadow.buffers.items()}
+            return ContactPairs(*(t.cpu() for t in pairs.tensors()))
         epsilon = self.config.edge_eps if edge_eps is None else edge_eps
         query = self.get_query(positions.float(), radius, epsilon, capture)
         return self.collect_pairs(query, query.run(positions).tolist())

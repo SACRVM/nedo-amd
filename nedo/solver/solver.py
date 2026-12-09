@@ -1,3 +1,4 @@
+import os
 from dataclasses import dataclass
 import math
 
@@ -128,7 +129,9 @@ class Solver:
         return projected
 
     def inference_network(self):
-        if not FusedOptimizer.supports(self.network):
+        # NEDO_FUSED=0 (or a CPU run) uses the plain PyTorch network instead of Triton
+        if (self.model.rest.device.type != "cuda" or os.environ.get("NEDO_FUSED", "1") == "0"
+                or not FusedOptimizer.supports(self.network)):
             return self.network
         version = (id(self.network), tuple(p._version for p in self.network.parameters()))
         if self._fused_cache is None or self._fused_cache[0] != version:

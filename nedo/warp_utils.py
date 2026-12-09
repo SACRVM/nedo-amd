@@ -68,6 +68,9 @@ class KernelLauncher:
 
     def launch(self, kernel, count, inputs, *, device=None):
         dev = _arg_device(inputs[0]) if device is None else device
+        if not wp.get_device(dev).is_cuda:  # no recorded launches on the CPU
+            wp.launch(kernel, count, inputs=[_to_warp_arg(v) for v in inputs], device=dev)
+            return
         stream = wp.get_stream(dev)
         key = (kernel, stream)
         cached = self.commands.get(key)
