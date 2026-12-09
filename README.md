@@ -1,3 +1,5 @@
+> **AMD GPUs (ROCm):** this fork runs NeDO on AMD Radeon GPUs. Setup, results and pitfalls: [amd/README.md](amd/README.md). Everything below is the unchanged upstream README.
+
 # Neural Deformable Optimizer
 
 Jingyu Zhou\*, Chenyang Zhou\*, Junjie Cao†, Miles Macklin, Anka He Chen†
